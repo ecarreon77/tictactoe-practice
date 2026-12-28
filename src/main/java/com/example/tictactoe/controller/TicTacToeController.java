@@ -1,6 +1,7 @@
 package com.example.tictactoe.controller;
 
 import com.example.tictactoe.model.TicTacToeGame;
+import com.example.tictactoe.service.GameNotFoundException;
 import com.example.tictactoe.service.TicTacToeService;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -25,21 +26,27 @@ public class TicTacToeController {
     @PostMapping
     public ResponseEntity<TicTacToeGame> create() {
         // TODO
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
+        TicTacToeGame game = gameService.create();
+
+        return ResponseEntity
+                .created(java.net.URI.create("/games/" + game.getId()))
+                .body(game);
     }
 
     /** Calls gameService.findAll(). 200 OK with all games. */
     @GetMapping
     public ResponseEntity<List<TicTacToeGame>> findAll() {
         // TODO
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
+        return ResponseEntity.ok(gameService.findAll());
     }
 
     /** Calls gameService.findById(id). 200 OK with the game, or 404 Not Found. */
     @GetMapping("/{id}")
     public ResponseEntity<TicTacToeGame> findById(@PathVariable String id) {
         // TODO
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
+        return gameService.findById(id)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     /**
@@ -49,6 +56,18 @@ public class TicTacToeController {
     @PostMapping("/{id}/move/{row}/{col}")
     public ResponseEntity<TicTacToeGame> move(@PathVariable String id, @PathVariable int row, @PathVariable int col) {
         // TODO
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
+        try {
+            TicTacToeGame game = gameService.move(id, row, col);
+
+            return ResponseEntity.ok(game);
+
+        } catch (GameNotFoundException e) {
+
+            return ResponseEntity.notFound().build();
+
+        } catch (IllegalArgumentException | IllegalStateException e) {
+
+            return ResponseEntity.badRequest().build();
+        }
     }
 }
